@@ -1,88 +1,108 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Expense Tracker</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Expense Tracker</title>
+  <meta name="description" content="Track monthly spending. Add expenses by typing naturally or scanning a receipt, and get AI insights on your month.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%231b1d21%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="container">
+    <header class="top">
+      <div>
+        <h1>My Expense Tracker</h1>
+        <p class="muted">Track your monthly spending</p>
+      </div>
+      <label class="month-picker">
+        <span class="sr-only">Month</span>
+        <input type="month" id="month">
+      </label>
+    </header>
 
-    <div class="container">
+    <!-- AI quick add -->
+    <section class="panel quick" aria-labelledby="quick-title">
+      <h2 id="quick-title" class="sr-only">Add an expense</h2>
+      <form id="quick-form" class="quick__bar" autocomplete="off">
+        <span class="ai-tag" aria-hidden="true">AI</span>
+        <input id="quick-text" placeholder="Try: 250 on chai and samosa yesterday, 120 auto" aria-label="Describe what you spent">
+        <label class="btn btn--ghost" title="Scan a receipt or UPI screenshot">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Scan receipt</span>
+          <input id="receipt" type="file" accept="image/*" capture="environment" class="sr-only">
+        </label>
+        <button class="btn btn--primary" type="submit" id="quick-submit">Add</button>
+      </form>
+      <p id="quick-status" class="status" role="status" aria-live="polite"></p>
 
-        <header>
-            <h1>My Expense Tracker</h1>
-            <p>Track your monthly spending</p>
-        </header>
+      <!-- AI suggestions to confirm before saving -->
+      <div id="review" class="review" hidden>
+        <p class="review__title">Check these before saving</p>
+        <div id="review-list"></div>
+        <div class="row">
+          <button class="btn btn--primary" id="review-save" type="button">Save all</button>
+          <button class="btn btn--ghost" id="review-cancel" type="button">Discard</button>
+        </div>
+      </div>
 
-        <section class="summary-cards">
+      <details class="manual">
+        <summary>Add manually</summary>
+        <form id="manual-form" class="manual__form">
+          <input name="title" placeholder="What" required maxlength="80" aria-label="What">
+          <input name="amount" type="number" min="1" step="0.01" placeholder="₹ Amount" required aria-label="Amount in rupees">
+          <select name="category" aria-label="Category"></select>
+          <input name="date" type="date" required aria-label="Date">
+          <button class="btn btn--primary" type="submit">Add</button>
+        </form>
+      </details>
+    </section>
 
-            <div class="card">
-                <h3>Total Spent</h3>
-                <p>₹15,000</p>
-            </div>
+    <section class="summary-cards" aria-label="Summary">
+      <div class="card">
+        <h3>Total spent</h3>
+        <p id="total">₹0</p>
+        <small id="count" class="muted"></small>
+      </div>
+      <div class="card">
+        <h3>Budget left</h3>
+        <p id="left">—</p>
+        <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+        <button type="button" class="link" id="edit-budget">Set budget</button>
+      </div>
+      <div class="card">
+        <h3>Highest category</h3>
+        <p id="top-cat">—</p>
+        <small id="top-share" class="muted"></small>
+      </div>
+    </section>
 
-            <div class="card">
-                <h3>Highest Category</h3>
-                <p>Shopping</p>
-            </div>
+    <div class="grid">
+      <section class="panel categories">
+        <h2>Expense categories</h2>
+        <div id="cat-list"></div>
+      </section>
 
-            <div class="card">
-                <h3>Current Month</h3>
-                <p>May 2026</p>
-            </div>
-
-        </section>
-        <section class="categories">
-
-            <h2>Expense Categories</h2>
-
-            <div class="category-item">
-                <span>Food</span>
-                <span>₹4,000</span>
-            </div>
-
-            <div class="category-item">
-                <span>Transport</span>
-                <span>₹2,000</span>
-            </div>
-
-            <div class="category-item">
-                <span>Shopping</span>
-                <span>₹6,000</span>
-            </div>
-
-            <div class="category-item">
-                <span>Entertainment</span>
-                <span>₹3,000</span>
-            </div>
-
-        </section>
-        <section class="transactions">
-
-            <h2>Recent Transactions</h2>
-
-            <div class="transaction-card">
-                <h3>Amazon Purchase</h3>
-                <p>10 May 2026</p>
-                <span>- ₹2,500</span>
-            </div>
-
-            <div class="transaction-card">
-                <h3>Restaurant</h3>
-                <p>8 May 2026</p>
-                <span>- ₹1,200</span>
-            </div>
-
-            <div class="transaction-card">
-                <h3>Movie Tickets</h3>
-                <p>5 May 2026</p>
-                <span>- ₹800</span>
-            </div>
-
-        </section>
-
+      <section class="panel insights" aria-labelledby="ins-title">
+        <div class="insights__head">
+          <h2 id="ins-title"><span class="ai-tag">AI</span> Insights</h2>
+          <button type="button" class="btn btn--ghost btn--sm" id="insights-btn">Analyse this month</button>
+        </div>
+        <div id="insights-body"><p class="muted">Get a plain-English read on your month: where the money went, your pace against the budget, and 2–3 realistic ways to save.</p></div>
+      </section>
     </div>
 
+    <section class="panel transactions">
+      <div class="transactions__head">
+        <h2>Transactions</h2>
+        <button type="button" class="link" id="sample">Load sample month</button>
+      </div>
+      <div id="tx-list"></div>
+    </section>
+
+    <footer class="muted small">Your expenses are stored only in this browser. Receipts and text are sent to Google Gemini to be read, and are not saved.</footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
